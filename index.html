@@ -155,18 +155,46 @@
             .circle {width:90px;height:90px}
         }
         #chatApp {display:none;width:100%;height:100vh;background:transparent !important;overflow:hidden;flex-direction:column}
-        header {
+                              header {
             display:flex;align-items:center;justify-content:space-between;
+            flex-wrap:nowrap;
             padding:13px 24px;background:var(--button-background);color:var(--button-text);
             font-weight:700;flex-shrink:0;border-radius:50px;
             box-shadow:0 8px 32px rgba(0,0,0,0.35);position:absolute;z-index:10;
             width:95%;max-width:1200px;margin:0;top:13px;left:50%;transform:translateX(-50%);
             transition:width 0.25s ease,max-width 0.1s ease;
+            gap:10px;
+            min-height:52px;
+            overflow:hidden;
         }
-        header.scrolled {width:50%;max-width:150px;height:50px}
+        header > div:first-child {
+            display:flex;align-items:center;gap:8px;
+            flex-shrink:0;white-space:nowrap;
+        }
+        header > div:first-child span {
+            white-space:nowrap;
+        }
+        #serverPanel {
+            display:flex;align-items:center;gap:6px;
+            flex-shrink:1;min-width:0;max-width:280px;
+        }
+        #serverSelect {
+            max-width:180px;min-width:100px;
+            overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+        }
+                header.scrolled {
+            transition:width 0.21s ease,max-width 0.213s ease;
+            width:50%;max-width:170px;height:50px;padding:8px 16px;
+        }
         header.scrolled .header-actions {display:none !important}
         header.scrolled #serverPanel {display:none !important}
-        .header-actions {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+        .header-actions {
+            display:flex;gap:10px;align-items:center;
+            flex-wrap:nowrap;flex-shrink:0;white-space:nowrap;
+        }
+        .header-actions .button-clear {
+            padding:4px 6px;font-size:12px;white-space:nowrap;
+        }
         .button-clear {background:none;border:none;color:var(--button-text);cursor:pointer;font-weight:600}
         #chat {
             flex: 1;overflow-y: auto;padding: 78px 18px 18px 18px;display: flex;flex-direction: column;
@@ -348,7 +376,7 @@
             background:linear-gradient(90deg,#ffffff,#b9ffcb);
             animation:loadingSweep 1.2s cubic-bezier(0.4,0,0.2,1) infinite;
         }
-        #loading.condensed {left:16px;right:16px;bottom:1.2px;}
+        #loading.condensed {left:16px;right:16px;bottom:1.2px;height:2.5px;}
         @keyframes loadingSweep {0%   { left:-35%; }100% { left:100%; }}
         @media (max-width:480px) {
             #loading { left:14px; right:14px; bottom:6px; height:2.5px; }
@@ -514,11 +542,11 @@
             <img src="https://res.cloudinary.com/dceqg5cky/image/upload/SDG_log-removebg-preview_bslq5d.png" alt="logo" style="height:30px;" />
             <span>Chatify Dual</span>
         </div>
-        <div id="serverPanel" style="display:flex;align-items:center;gap:8px;">
-            <select id="serverSelect" style="padding:6px 12px;border-radius:50px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.18);color:var(--button-text);font-weight:600;cursor:pointer;outline:none;">
+                <div id="serverPanel">
+            <select id="serverSelect" style="padding:6px 10px;border-radius:50px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.18);color:var(--button-text);font-weight:600;cursor:pointer;outline:none;max-width:180px;">
                 <option value="">Select Space…</option>
             </select>
-            <button id="addServerBtn" style="padding:6px 12px;border-radius:50px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.18);color:var(--button-text);font-weight:600;cursor:pointer;">+ Add Space</button>
+            <button id="addServerBtn" style="padding:6px 10px;border-radius:50px;border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.18);color:var(--button-text);font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;">+ Add</button>
         </div>
         <div class="header-actions">
             <button id="toggleThemeBtn" class="button-clear">Toggle Theme</button>
@@ -610,6 +638,22 @@
 </div>
 <video id="eyeLockVideo" autoplay muted playsinline></video>
 
+<div id="dualModal" class="profile-modal">
+    <div class="profile-modal-content" style="max-width:480px !important;width:92% !important;padding:20px !important;">
+        <h3 style="margin-top:0;">🔗 Dual Chats</h3>
+        <p style="font-size:12px;opacity:0.7;margin:0 0 12px 0;">Combine one Chatify Google space with one Chatify Public chat into a single chat. Mix and match as many as you like.</p>
+        <label style="display:block;text-align:left;font-size:11px;font-weight:600;opacity:0.8;margin-bottom:3px;">Chatify Google space</label>
+        <select id="dualSpaceSelect" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-size:14px;box-sizing:border-box;margin-bottom:10px;"></select>
+        <label style="display:block;text-align:left;font-size:11px;font-weight:600;opacity:0.8;margin-bottom:3px;">Chatify Public chat</label>
+        <select id="dualServerSelect" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-size:14px;box-sizing:border-box;margin-bottom:10px;"></select>
+        <input type="text" id="dualNameInput" placeholder="Name (optional)" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-size:14px;box-sizing:border-box;margin-bottom:10px;" />
+        <div id="dualList" style="max-height:160px;overflow-y:auto;margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button id="closeDualBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#ccc;color:#333;cursor:pointer;font-weight:600;">Close</button>
+            <button id="createDualBtn" style="padding:8px 16px;border-radius:8px;border:none;background:var(--button-background);color:var(--button-text);cursor:pointer;font-weight:600;">Create &amp; open</button>
+        </div>
+    </div>
+</div>
 <div id="notifyBanner" class="notify-banner"></div>
 <div id="filterModal" class="profile-modal">
     <div class="profile-modal-content" style="max-width:480px !important;width:92% !important;padding:20px !important;">
@@ -627,6 +671,43 @@
         </div>
     </div>
 </div>
+
+
+
+<div id="addServerModal" class="profile-modal">
+    <div class="profile-modal-content" style="max-width:480px !important;width:92% !important;padding:20px !important;">
+        <h3 style="margin-top:0;">＋ Add Space / Server</h3>
+        <p style="font-size:12px;opacity:0.7;margin:0 0 12px 0;"></p>
+
+        <!-- Tab switch -->
+        <div style="display:flex;gap:6px;margin-bottom:14px;">
+            <button id="addTabGoogle" type="button" style="flex:1;padding:8px;border-radius:20px;border:none;background:var(--button-background);color:var(--button-text);font-weight:600;cursor:pointer;">Google Space</button>
+            <button id="addTabPublic" type="button" style="flex:1;padding:8px;border-radius:20px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-weight:600;cursor:pointer;">Chatify Public</button>
+        </div>
+
+        <!-- Google panel -->
+        <div id="addGooglePanel">
+            <label style="display:block;text-align:left;font-size:11px;font-weight:600;opacity:0.8;margin-bottom:3px;">Space ID</label>
+            <input id="addGoogleSpaceId" type="text" placeholder="spaces/AAAAxxxxx" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-size:14px;box-sizing:border-box;margin-bottom:10px;" />
+            <label style="display:block;text-align:left;font-size:11px;font-weight:600;opacity:0.8;margin-bottom:3px;">Display name (required)</label>
+            <input id="addGoogleName" type="text" placeholder="My Google space" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-size:14px;box-sizing:border-box;margin-bottom:10px;" />
+        </div>
+
+        <!-- Public panel (same fields as Chatify Public server modal) -->
+        <div id="addPublicPanel" style="display:none;">
+            <label style="display:block;text-align:left;font-size:11px;font-weight:600;opacity:0.8;margin-bottom:3px;">Server name</label>
+            <input id="addPublicName" type="text" placeholder="Server name" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-size:14px;box-sizing:border-box;margin-bottom:10px;" />
+            <label style="display:block;text-align:left;font-size:11px;font-weight:600;opacity:0.8;margin-bottom:3px;">Members (comma-separated, optional)</label>
+            <input id="addPublicMembers" type="text" placeholder="user1, user2" style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--secondary-background);color:var(--text-color);font-size:14px;box-sizing:border-box;margin-bottom:10px;" />
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+            <button id="cancelAddServerBtn" style="padding:8px 16px;border-radius:8px;border:none;background:#ccc;color:#333;cursor:pointer;font-weight:600;">Cancel</button>
+            <button id="confirmAddServerBtn" style="padding:8px 16px;border-radius:8px;border:none;background:var(--button-background);color:var(--button-text);cursor:pointer;font-weight:600;">Create / Add</button>
+        </div>
+    </div>
+</div>
+
 <script>
     /* ============================================================
        CONFIG — Chatify Google (Worker) + Chatify Public (Supabase)
@@ -666,6 +747,11 @@
     let pendingConfirms = 0;
     let PRIVATE_MODE = false;   // viewing a private Chatify Public server (Public only)
     let SEND_MODE = ['both', 'google', 'public'].includes(ls('cd_sendmode')) ? ls('cd_sendmode') : 'both';
+    let GOOGLE_ONLY = false;    // viewing a plain Chatify Google space (Google only)
+    let DUAL_ID = '';           // id of the Dual (Google space + Chatify Public chat) being viewed, '' if none
+    let VIEW_EPOCH = 0;         // bumps on every chat switch so late results from the old chat are dropped
+    let LOAD_SEQ = 0;           // newest loadMessages() call wins
+    const STALE_VIEW = new Error('stale view');
 
     const chatDiv = document.getElementById('chat');
     const chatApp = document.getElementById('chatApp');
@@ -771,14 +857,96 @@ document.addEventListener('visibilitychange', () => {
             if (k === 'replies' || !Array.isArray(o[k])) continue;
             o[k].forEach(u => sums.push({ emoji: { unicode: k }, user: { displayName: u } }));
         }
-        return {
+                return {
             name: 'public:' + m.id, _src: 'public', _mine: !!PUB_USER && m.username === PUB_USER,
             sender: { displayName: m.username || 'anon', email: '', avatarUrl: pubProfiles[m.username] || '' },
             text: (m.content || m.message || m.text || ''),
             createTime: m.created_at, lastUpdateTime: m.created_at,
-            emojiReactionSummaries: sums
+            emojiReactionSummaries: sums,
+            _textReplies: Array.isArray(o.replies) ? o.replies : []
         };
     }
+    function pubRawId(id) {
+        return String(id || '').startsWith('public:') ? String(id).slice(7) : String(id || '');
+    }
+    async function deletePublicMessage(messageId) {
+        if (!PUB_TOKEN) { showNotifyBanner('Please login to Chatify Public'); return false; }
+        const rid = pubRawId(messageId);
+        try {
+            const r = await fetch(FN + 'delete-message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Session-Token': PUB_TOKEN },
+                body: JSON.stringify({ messageId: rid })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.status === 200 && d.success) {
+                messages = messages.filter(m => m.id !== messageId);
+                const el = chatDiv.querySelector('.message[data-id="' + CSS.escape(messageId) + '"]');
+                if (el) el.remove();
+                displayed.delete(messageId);
+                showNotifyBanner('Message deleted');
+                return true;
+            }
+            if (r.status === 403) showNotifyBanner('Not authorized to delete this message');
+            else showNotifyBanner(d.error || 'Failed to delete message');
+            return false;
+        } catch (e) {
+            showNotifyBanner('Network error: ' + errorToString(e));
+            return false;
+        }
+    }
+    async function addPublicTextReply(messageId, replyText) {
+        if (!PUB_TOKEN) { showNotifyBanner('Please login to Chatify Public'); return; }
+        if (!replyText || !replyText.trim()) { showNotifyBanner('Reply cannot be empty'); return; }
+        if (replyText.length > 500) { showNotifyBanner('Reply must be less than 500 characters'); return; }
+        const rid = pubRawId(messageId);
+        try {
+            const r = await fetch(FN + 'add-reply', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Session-Token': PUB_TOKEN },
+                body: JSON.stringify({ messageId: rid, replyText: replyText.trim() })
+            });
+            const d = await r.json().catch(() => ({}));
+            if (r.status === 200 && d.success) {
+                if (d.message) {
+                    const real = normalizeMessage(pubToRaw(d.message));
+                    const idx = messages.findIndex(m => m.id === messageId);
+                    if (idx !== -1) {
+                        messages[idx] = real;
+                        displayed.delete(messageId);
+                        const oldEl = chatDiv.querySelector('.message[data-id="' + CSS.escape(messageId) + '"]');
+                        if (oldEl) {
+                            const next = oldEl.nextSibling;
+                            oldEl.remove();
+                            renderOneMessage(real, false);
+                            const newEl = chatDiv.querySelector('.message[data-id="' + CSS.escape(real.id) + '"]');
+                            if (newEl && next && next.parentNode === chatDiv) chatDiv.insertBefore(newEl, next);
+                        }
+                    }
+                } else {
+                    await loadMessages();
+                }
+                showNotifyBanner('Reply added!');
+            } else {
+                showNotifyBanner(d.error || 'Failed to add reply');
+            }
+        } catch (e) {
+            showNotifyBanner('Network error: ' + errorToString(e));
+        }
+    }
+    (function injectPublicOptionsCss() {
+        if (document.getElementById('publicOptionsCss')) return;
+        const st = document.createElement('style');
+        st.id = 'publicOptionsCss';
+        st.textContent = `
+          .options{position:absolute;top:6px;right:8px;cursor:pointer;font-weight:700;opacity:.7}
+          .options-menu{position:absolute;top:26px;right:8px;background:var(--card-background);border:1px solid var(--border-color);border-radius:8px;padding:6px;display:none;box-shadow:0 8px 20px var(--shadow-color);z-index:20}
+          .options-menu button{display:block;background:none;border:none;padding:6px 10px;width:100%;text-align:left;cursor:pointer;color:var(--text-color);border-radius:6px;font-size:12px}
+          .options-menu button:hover{background:var(--secondary-background)}
+          .replies-section{margin-top:8px;padding-left:12px;border-left:2px solid var(--border-color);font-size:11px}
+        `;
+        document.head.appendChild(st);
+    })();
     async function fetchGoogleRaw() {
         if (PRIVATE_MODE || !SESSION_TOKEN || !SPACE_ID) return [];
         const url = WORKER_URL + '/messages?space=' + encodeURIComponent(SPACE_ID) + '&pageSize=200';
@@ -791,7 +959,7 @@ document.addEventListener('visibilitychange', () => {
         return data.messages || [];
     }
     async function fetchPublicRaw() {
-        if (!PUB_TOKEN || !sbClient) return [];
+        if (GOOGLE_ONLY || !PUB_TOKEN || !sbClient) return [];
         const { data, error } = await sbClient.rpc('get_server_messages', {
             p_server_id: SERVER_ID, p_username: PUB_USER, p_before: null, p_limit: 200
         });
@@ -825,8 +993,10 @@ document.addEventListener('visibilitychange', () => {
 
     /* Fetch from both services and return ONE merged raw list (newest first) */
     async function fetchMessages() {
-        const wantG = !PRIVATE_MODE && !!(SESSION_TOKEN && SPACE_ID), wantP = !!PUB_TOKEN;
+        const _ep = VIEW_EPOCH;
+        const wantG = !PRIVATE_MODE && !!(SESSION_TOKEN && SPACE_ID), wantP = !GOOGLE_ONLY && !!PUB_TOKEN;
         const [g, p] = await Promise.allSettled([fetchGoogleRaw(), fetchPublicRaw()]);
+        if (_ep !== VIEW_EPOCH) throw STALE_VIEW;   // the chat was switched meanwhile: drop these results
         let gv = [], pv = [];
         if (g.status === 'fulfilled') { gv = g.value; lastGRaw = gv; warnG = false; }
         else if (wantG) { gv = lastGRaw; if (!warnG) { warnG = true; showNotifyBanner('Chatify Google: ' + errorToString(g.reason)); } }
@@ -859,7 +1029,11 @@ document.addEventListener('visibilitychange', () => {
             Object.values(pubServers).forEach(s => add(s.id, 'Public · ' + s.name));
         }
         saved.forEach(s => add(s.id, 'Google · ' + (s.label && s.label !== s.id ? s.label : s.id)));
-        const want = selected || (PRIVATE_MODE ? SERVER_ID : (SESSION_TOKEN && SPACE_ID ? SPACE_ID : SERVER_ID));
+        if (SESSION_TOKEN && PUB_TOKEN) {
+            loadDuals().forEach(d => add('dual:' + d.id, 'Dual · ' + d.name));
+            add('__new_dual__', '＋ New Dual…');
+        }
+        const want = selected || (DUAL_ID ? 'dual:' + DUAL_ID : (PRIVATE_MODE ? SERVER_ID : (SESSION_TOKEN && SPACE_ID ? SPACE_ID : SERVER_ID)));
         serverSelectEl.value = want;
         if (serverSelectEl.value !== want) serverSelectEl.value = '';
         updateSendModeBtn();
@@ -877,57 +1051,252 @@ document.addEventListener('visibilitychange', () => {
         } catch (e) {}
     }
 
+    /* ============================================================
+       DUAL chats: one Chatify Google space + one Chatify Public chat
+       combined into a single chat (mix and match, saved on this device)
+       ============================================================ */
+    function loadDuals() { try { return JSON.parse(localStorage.getItem('cd_duals') || '[]'); } catch (e) { return []; } }
+    function saveDuals(list) { localStorage.setItem('cd_duals', JSON.stringify(list)); }
+    function spaceLabelOf(id) { const s = loadSavedSpaces().find(x => x.id === id); return (s && s.label) ? s.label : id; }
+    function publicLabelOf(id) { return id === 'public' ? 'Public Chat' : (pubServers[id] ? pubServers[id].name : id); }
+
+    /* Switch chats: stop the poller, drop everything from the old chat, load the new chat
+       completely, THEN show it. Late answers from the old chat are discarded (VIEW_EPOCH). */
+    async function switchView(value) {
+        VIEW_EPOCH++;
+        stopPolling();
+        messages = []; lastGRaw = []; lastPRaw = [];
+        warnG = false; warnP = false;
+        displayed.clear();
+        chatDiv.innerHTML = '';
+        hideNewMessageBelowPill();
+        renderServerSelect(value);
+        localStorage.setItem('cd_view', value || '');
+        try { await loadMessages(); } catch (err) { showNotifyBanner('Could not load that chat: ' + errorToString(err)); }
+        startPolling();
+    }
+    async function enterDual(d) {
+        DUAL_ID = d.id; SPACE_ID = d.spaceId; SERVER_ID = d.serverId;
+        PRIVATE_MODE = false; GOOGLE_ONLY = false;
+        localStorage.setItem('cg_space', SPACE_ID);
+        await switchView('dual:' + d.id);
+    }
+    /* after a page reload: go back to the chat you were in */
+    function restoreView() {
+        const v = ls('cd_view'); if (!v) return;
+        const hasG = !!(SESSION_TOKEN && SPACE_ID), hasP = !!PUB_TOKEN;
+        if (v.startsWith('dual:')) {
+            const d = loadDuals().find(x => 'dual:' + x.id === v);
+            if (d && hasG && hasP && loadSavedSpaces().some(s => s.id === d.spaceId)) {
+                DUAL_ID = d.id; SPACE_ID = d.spaceId; SERVER_ID = d.serverId; PRIVATE_MODE = false; GOOGLE_ONLY = false;
+            }
+        } else if (v === 'public') {
+            if (hasP) { SERVER_ID = 'public'; PRIVATE_MODE = true; GOOGLE_ONLY = false; DUAL_ID = ''; }
+        } else if (v.startsWith('spaces/')) {
+            if (hasG && loadSavedSpaces().some(s => s.id === v)) { SPACE_ID = v; PRIVATE_MODE = false; GOOGLE_ONLY = true; DUAL_ID = ''; SERVER_ID = 'public'; }
+        } else if (hasP && pubServers[v]) {
+            SERVER_ID = v; PRIVATE_MODE = true; GOOGLE_ONLY = false; DUAL_ID = '';
+        }
+    }
+
+    const dualModal = document.getElementById('dualModal');
+    function renderDualList() {
+        const list = document.getElementById('dualList');
+        const duals = loadDuals();
+        if (!duals.length) { list.innerHTML = '<div style="font-size:12px;opacity:0.6;padding:6px 0;">No Duals yet.</div>'; return; }
+        list.innerHTML = '';
+        duals.forEach(d => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border-color);border-radius:10px;margin-bottom:6px;text-align:left;font-size:12px;';
+            row.innerHTML = '<div style="min-width:0;word-break:break-word;"><strong>' + escapeHtml(d.name) + '</strong><br><span style="opacity:0.7;">Google: ' + escapeHtml(spaceLabelOf(d.spaceId)) + ' + Public: ' + escapeHtml(publicLabelOf(d.serverId)) + '</span></div>';
+            const rm = document.createElement('button');
+            rm.textContent = 'Remove';
+            rm.style.cssText = 'padding:6px 12px;border-radius:8px;border:none;background:#ccc;color:#333;cursor:pointer;font-weight:600;flex-shrink:0;';
+            rm.addEventListener('click', () => removeDual(d.id));
+            row.appendChild(rm);
+            list.appendChild(row);
+        });
+    }
+    function removeDual(id) {
+        saveDuals(loadDuals().filter(d => d.id !== id));
+        renderDualList();
+        if (DUAL_ID === id) {
+            DUAL_ID = ''; GOOGLE_ONLY = true; PRIVATE_MODE = false; SERVER_ID = 'public';
+            dualModal.style.display = 'none';
+            switchView(SPACE_ID);
+        } else renderServerSelect();
+    }
+    function openDualModal() {
+        if (!(SESSION_TOKEN && PUB_TOKEN)) { showNotifyBanner('Sign into both Chatify Google and Chatify Public to create a Dual'); return; }
+        const spaces = loadSavedSpaces();
+        if (!spaces.length) { showNotifyBanner('Add a Google space first (+ Add Space)'); return; }
+        const sSel = document.getElementById('dualSpaceSelect'), pSel = document.getElementById('dualServerSelect');
+        sSel.innerHTML = ''; pSel.innerHTML = '';
+        const addOpt = (sel, v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+        spaces.forEach(s => addOpt(sSel, s.id, (s.label && s.label !== s.id) ? s.label : s.id));
+        addOpt(pSel, 'public', 'Public Chat');
+        Object.values(pubServers).forEach(s => addOpt(pSel, s.id, s.name));
+        sSel.value = SPACE_ID && spaces.some(s => s.id === SPACE_ID) ? SPACE_ID : spaces[0].id;
+        document.getElementById('dualNameInput').value = '';
+        renderDualList();
+        dualModal.style.display = 'flex';
+    }
+    document.getElementById('closeDualBtn').addEventListener('click', () => { dualModal.style.display = 'none'; });
+    dualModal.addEventListener('click', (e) => { if (e.target === dualModal) dualModal.style.display = 'none'; });
+    document.getElementById('createDualBtn').addEventListener('click', async () => {
+        const spaceId = document.getElementById('dualSpaceSelect').value;
+        const serverId = document.getElementById('dualServerSelect').value;
+        if (!spaceId || !serverId) { showNotifyBanner('Pick one Google space and one Chatify Public chat'); return; }
+        const duals = loadDuals();
+        if (duals.some(d => d.spaceId === spaceId && d.serverId === serverId)) { showNotifyBanner('That Dual already exists'); return; }
+        const name = (document.getElementById('dualNameInput').value || '').trim() || (spaceLabelOf(spaceId) + ' + ' + publicLabelOf(serverId));
+        const d = { id: 'd' + Date.now().toString(36), name, spaceId, serverId };
+        duals.push(d);
+        saveDuals(duals);
+        dualModal.style.display = 'none';
+        await enterDual(d);
+    });
+
     if (serverSelectEl) {
         serverSelectEl.addEventListener('change', async (e) => {
             const v = e.target.value;
             if (!v) return;
+            if (v === '__new_dual__') { openDualModal(); renderServerSelect(); return; }
+            if (v.startsWith('dual:')) {
+                const d = loadDuals().find(x => 'dual:' + x.id === v);
+                if (!d) { showNotifyBanner('That Dual no longer exists'); renderServerSelect(); return; }
+                if (DUAL_ID === d.id) return;
+                await enterDual(d);
+                return;
+            }
             if (v.startsWith('spaces/')) {
-                if (v === SPACE_ID && !PRIVATE_MODE) return;
+                if (v === SPACE_ID && GOOGLE_ONLY && !DUAL_ID) return;
                 SPACE_ID = v;
                 localStorage.setItem('cg_space', SPACE_ID);
-                PRIVATE_MODE = false; SERVER_ID = 'public';
+                PRIVATE_MODE = false; GOOGLE_ONLY = true; DUAL_ID = ''; SERVER_ID = 'public';   // plain Chatify Google chat
+                if (!SESSION_TOKEN) showNotifyBanner('You are not signed into Chatify Google');
             } else if (v === 'public') {
-                if (v === SERVER_ID && PRIVATE_MODE) return;
-                SERVER_ID = 'public'; PRIVATE_MODE = true;   // real Chatify Public (no Google mixed in)
+                if (v === SERVER_ID && PRIVATE_MODE && !DUAL_ID) return;
+                SERVER_ID = 'public'; PRIVATE_MODE = true; GOOGLE_ONLY = false; DUAL_ID = '';   // real Chatify Public
             } else {
-                if (v === SERVER_ID && PRIVATE_MODE) return;
-                SERVER_ID = v; PRIVATE_MODE = true;   // private Chatify Public server: Public only
+                if (v === SERVER_ID && PRIVATE_MODE && !DUAL_ID) return;
+                SERVER_ID = v; PRIVATE_MODE = true; GOOGLE_ONLY = false; DUAL_ID = '';   // private Chatify Public server
             }
-            messages = []; lastGRaw = []; lastPRaw = [];
-            displayed.clear();
-            chatDiv.innerHTML = '';
-            renderServerSelect(v);
-            try {
-                await loadMessages();
-                if (pollTimer) startPolling();
-            } catch (err) {
-                showNotifyBanner('Could not load that space: ' + errorToString(err));
-            }
+            await switchView(v);
         });
     }
 
-    if (addServerBtn) {
-        addServerBtn.addEventListener('click', async () => {
-            const raw = prompt('Enter a Space ID (e.g. spaces/AAAAxxxxx):');
-            if (!raw) return;
-            const id = raw.trim();
-            if (!id.startsWith('spaces/')) { alert('Space ID must start with spaces/'); return; }
-            const nameInput = prompt('Enter a display name for this space (required):');
-            const name = (nameInput || '').trim();
-            if (!name) { alert('A display name is required. The space was not added.'); return; }
-            const list = loadSavedSpaces().filter(s => s.id !== id);
-            list.push({ id, label: name });
-            saveSavedSpaces(list);
-            SPACE_ID = id;
-            localStorage.setItem('cg_space', SPACE_ID);
-            spaceIdInput.value = SPACE_ID;
-            PRIVATE_MODE = false; SERVER_ID = 'public';
-            renderServerSelect(id);
-            if (chatApp.style.display === 'flex') {
-                messages = []; displayed.clear(); chatDiv.innerHTML = '';
-                loadMessages().then(() => { if (pollTimer) startPolling(); }).catch(err => {
-                    showNotifyBanner('Could not load that space: ' + errorToString(err));
+         if (addServerBtn) {
+        const addServerModal = document.getElementById('addServerModal');
+        const addTabGoogle = document.getElementById('addTabGoogle');
+        const addTabPublic = document.getElementById('addTabPublic');
+        const addGooglePanel = document.getElementById('addGooglePanel');
+        const addPublicPanel = document.getElementById('addPublicPanel');
+        const cancelAddServerBtn = document.getElementById('cancelAddServerBtn');
+        const confirmAddServerBtn = document.getElementById('confirmAddServerBtn');
+        let addKind = 'google'; // 'google' | 'public'
+
+        function setAddTab(kind) {
+            addKind = kind;
+            if (kind === 'google') {
+                addGooglePanel.style.display = 'block';
+                addPublicPanel.style.display = 'none';
+                addTabGoogle.style.background = 'var(--button-background)';
+                addTabGoogle.style.color = 'var(--button-text)';
+                addTabGoogle.style.border = 'none';
+                addTabPublic.style.background = 'var(--secondary-background)';
+                addTabPublic.style.color = 'var(--text-color)';
+                addTabPublic.style.border = '1px solid var(--border-color)';
+            } else {
+                addGooglePanel.style.display = 'none';
+                addPublicPanel.style.display = 'block';
+                addTabPublic.style.background = 'var(--button-background)';
+                addTabPublic.style.color = 'var(--button-text)';
+                addTabPublic.style.border = 'none';
+                addTabGoogle.style.background = 'var(--secondary-background)';
+                addTabGoogle.style.color = 'var(--text-color)';
+                addTabGoogle.style.border = '1px solid var(--border-color)';
+            }
+        }
+
+        addServerBtn.addEventListener('click', () => {
+            document.getElementById('addGoogleSpaceId').value = '';
+            document.getElementById('addGoogleName').value = '';
+            document.getElementById('addPublicName').value = '';
+            document.getElementById('addPublicMembers').value = '';
+            setAddTab(PUB_TOKEN ? 'public' : 'google');
+            addServerModal.style.display = 'flex';
+        });
+        addTabGoogle.addEventListener('click', () => setAddTab('google'));
+        addTabPublic.addEventListener('click', () => setAddTab('public'));
+        cancelAddServerBtn.addEventListener('click', () => { addServerModal.style.display = 'none'; });
+        addServerModal.addEventListener('click', (e) => { if (e.target === addServerModal) addServerModal.style.display = 'none'; });
+
+        confirmAddServerBtn.addEventListener('click', async () => {
+            if (addKind === 'google') {
+                // ---- Google Chatify space (same logic as before) ----
+                const id = (document.getElementById('addGoogleSpaceId').value || '').trim();
+                if (!id) { showNotifyBanner('Enter a Space ID'); return; }
+                if (!id.startsWith('spaces/')) { showNotifyBanner('Space ID must start with spaces/'); return; }
+                const name = (document.getElementById('addGoogleName').value || '').trim();
+                if (!name) { showNotifyBanner('A display name is required'); return; }
+                const list = loadSavedSpaces().filter(s => s.id !== id);
+                list.push({ id, label: name });
+                saveSavedSpaces(list);
+                SPACE_ID = id;
+                localStorage.setItem('cg_space', SPACE_ID);
+                if (spaceIdInput) spaceIdInput.value = SPACE_ID;
+                PRIVATE_MODE = false; GOOGLE_ONLY = true; DUAL_ID = ''; SERVER_ID = 'public';
+                addServerModal.style.display = 'none';
+                renderServerSelect(id);
+                if (chatApp.style.display === 'flex') switchView(id);
+                return;
+            }
+
+            // ---- Chatify Public private server (match Chatify Public createServer) ----
+            const sessionToken = localStorage.getItem('chatSession') || PUB_TOKEN;
+            if (!sessionToken) {
+                showNotifyBanner('Sign into Chatify Public first (username/password on login).');
+                return;
+            }
+            const name = (document.getElementById('addPublicName').value || '').trim();
+            if (!name) { showNotifyBanner('A server name is required'); return; }
+            // Edge expects members as a comma-separated STRING (same as Chatify Public), not an array
+            const members = (document.getElementById('addPublicMembers').value || '').trim();
+
+            const orig = confirmAddServerBtn.textContent;
+            confirmAddServerBtn.textContent = 'Creating…';
+            confirmAddServerBtn.disabled = true;
+            try {
+                showNotifyBanner('Creating Chatify Public server…');
+                const response = await fetch(FN + 'create-server', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Session-Token': sessionToken
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        members: members
+                    })
                 });
+                const result = await response.json().catch(() => ({}));
+                if (!(response.status === 200 && result.success && result.serverId)) {
+                    showNotifyBanner(result.error || ('Failed to create Public server (HTTP ' + response.status + ')'));
+                    return;
+                }
+                await loadPublicMeta();
+                SERVER_ID = result.serverId;
+                PRIVATE_MODE = true; GOOGLE_ONLY = false; DUAL_ID = '';
+                addServerModal.style.display = 'none';
+                renderServerSelect(SERVER_ID);
+                if (chatApp.style.display === 'flex') await switchView(SERVER_ID);
+                showNotifyBanner('Public server "' + name + '" created');
+            } catch (e) {
+                showNotifyBanner('Network error: ' + errorToString(e));
+            } finally {
+                confirmAddServerBtn.textContent = orig;
+                confirmAddServerBtn.disabled = false;
             }
         });
     }
@@ -1024,7 +1393,7 @@ document.addEventListener('visibilitychange', () => {
 
         SESSION_TOKEN = gTok; USER_EMAIL = gTok ? email : ''; SPACE_ID = gTok ? space : '';
         DISPLAY_NAME = name;
-        PUB_TOKEN = pRes ? pRes.token : ''; PUB_USER = pRes ? pRes.username : ''; SERVER_ID = 'public'; PRIVATE_MODE = !gTok;
+        PUB_TOKEN = pRes ? pRes.token : ''; PUB_USER = pRes ? pRes.username : ''; SERVER_ID = 'public'; PRIVATE_MODE = !gTok; GOOGLE_ONLY = !!gTok; DUAL_ID = '';
         lastGRaw = []; lastPRaw = [];
         if (gTok) {
             localStorage.setItem('cg_token', SESSION_TOKEN);
@@ -1143,9 +1512,10 @@ document.addEventListener('visibilitychange', () => {
             timestamp: formatTime(m.createTime),
             ts: Date.parse(m.createTime) || 0,
             isMine: !!isMine,
-            reactions: m.emojiReactionSummaries || [],
+                        reactions: m.emojiReactionSummaries || [],
             quoted: quoted,
-            rawUpdateTime: m.lastUpdateTime || m.createTime
+            rawUpdateTime: m.lastUpdateTime || m.createTime,
+            textReplies: m._textReplies || []
         };
     }
 
@@ -1156,9 +1526,11 @@ document.addEventListener('visibilitychange', () => {
     }
 
     async function loadMessages() {
+        const _mySeq = ++LOAD_SEQ;
         loadingDiv.classList.add('active');
         try {
             const raw = await fetchMessages();
+            if (_mySeq !== LOAD_SEQ) return;   // a newer load took over
             const list = raw.slice().reverse().map(normalizeMessage);
 
             if (!MY_AVATAR) {
@@ -1170,9 +1542,9 @@ document.addEventListener('visibilitychange', () => {
             renderAll(false);
             scrollToBottom();
         } catch (e) {
-            showNotifyBanner('Load failed: ' + errorToString(e));
+            if (e !== STALE_VIEW && _mySeq === LOAD_SEQ) showNotifyBanner('Load failed: ' + errorToString(e));
         } finally {
-            loadingDiv.classList.remove('active');
+            if (_mySeq === LOAD_SEQ) loadingDiv.classList.remove('active');
         }
     }
     function renderAll(scrollBottom) {
@@ -1262,6 +1634,14 @@ document.addEventListener('visibilitychange', () => {
 
     const emojiBtn = `<div class="emoji-picker-btn" data-msgid="${escapeHtml(msg.id)}">😀</div>`;
     const replyBtn = `<button class="reply-btn" data-msgid="${escapeHtml(msg.id)}" style="background:none;border:none;color:inherit;cursor:pointer;font-size:11px;margin-top:4px;opacity:0.7;">↳ Reply</button>`;
+    let repliesHtml = '';
+    if (msg.src === 'public' && msg.textReplies && msg.textReplies.length) {
+        repliesHtml = `<div class="replies-section">${msg.textReplies.map(reply => `
+            <div style="font-size:11px;margin-top:4px;">
+                <strong>${escapeHtml(reply.username || 'anon')}</strong>: ${escapeHtml(reply.text || '')}
+                <span style="font-size:9px;opacity:0.6;"> ${reply.timestamp ? new Date(reply.timestamp).toLocaleTimeString() : ''}</span>
+            </div>`).join('')}</div>`;
+    }
 
     el.innerHTML = `
     <div style="display:flex;align-items:flex-start;gap:10px;width:100%;">
@@ -1273,6 +1653,7 @@ document.addEventListener('visibilitychange', () => {
             <div class="timestamp" style="margin-top:2px;line-height:1.2;">${escapeHtml(msg.timestamp || '')}</div>
             ${reactionsHtml}
             ${replyBtn}
+            ${repliesHtml}
             ${emojiBtn}
         </div>
     </div>`;
@@ -1294,8 +1675,13 @@ document.addEventListener('visibilitychange', () => {
 
     const replyEl = el.querySelector('.reply-btn');
     if (replyEl) {
-        replyEl.addEventListener('click', (e) => {
+        replyEl.addEventListener('click', async (e) => {
             e.stopPropagation();
+            if (msg.src === 'public') {
+                const replyText = prompt('Enter your reply:', '');
+                if (replyText && replyText.trim()) await addPublicTextReply(msg.id, replyText.trim());
+                return;
+            }
             replyContext = {
                 msgId: msg.id,
                 username: msg.username,
@@ -1305,6 +1691,28 @@ document.addEventListener('visibilitychange', () => {
             messageInput.placeholder = `Replying to ${msg.username}...`;
             messageInput.focus();
         });
+    }
+
+    if (msg.src === 'public' && msg.isMine) {
+        const opt = document.createElement('div');
+        opt.className = 'options';
+        opt.textContent = '⋮';
+        const menu = document.createElement('div');
+        menu.className = 'options-menu';
+        const delBtn = document.createElement('button');
+        delBtn.textContent = 'Delete';
+        delBtn.onclick = async (e) => {
+            e.stopPropagation();
+            menu.style.display = 'none';
+            await deletePublicMessage(msg.id);
+        };
+        menu.appendChild(delBtn);
+        opt.onclick = (e) => {
+            e.stopPropagation();
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        };
+        el.appendChild(opt);
+        el.appendChild(menu);
     }
 
     if (live) {
@@ -1329,6 +1737,7 @@ document.addEventListener('visibilitychange', () => {
     function sendTargets() {
         const hasG = !!(SESSION_TOKEN && SPACE_ID), hasP = !!PUB_TOKEN;
         if (PRIVATE_MODE) return { g: false, p: hasP };           // private Public server → Public only
+        if (GOOGLE_ONLY) return { g: hasG, p: false };            // plain Google chat → Google only
         if (SEND_MODE === 'google') return { g: hasG, p: false };
         if (SEND_MODE === 'public') return { g: false, p: hasP };
         return { g: hasG, p: hasP };
@@ -1340,6 +1749,10 @@ document.addEventListener('visibilitychange', () => {
             b.textContent = 'Send: Public';
             b.title = 'Private Chatify Public server — messages go through Chatify Public only';
             b.style.opacity = '0.6';
+        } else if (GOOGLE_ONLY) {
+            b.textContent = 'Send: Google';
+            b.title = 'Chatify Google chat — messages go through Chatify Google only (open a Dual to send to both)';
+            b.style.opacity = '0.6';
         } else {
             b.textContent = 'Send: ' + ({ both: 'Both', google: 'Google', public: 'Public' }[SEND_MODE]);
             b.title = 'Choose where your messages are sent (click to change)';
@@ -1348,6 +1761,7 @@ document.addEventListener('visibilitychange', () => {
     }
     document.getElementById('sendModeBtn').addEventListener('click', () => {
         if (PRIVATE_MODE) { showNotifyBanner('Private Chatify Public servers always send through Chatify Public.'); return; }
+        if (GOOGLE_ONLY) { showNotifyBanner('This is a Chatify Google chat — it sends through Chatify Google only. Open a Dual to send to both.'); return; }
         const hasG = !!(SESSION_TOKEN && SPACE_ID), hasP = !!PUB_TOKEN;
         const avail = [];
         if (hasG && hasP) avail.push('both');
@@ -1527,7 +1941,7 @@ if (window.filterMessageText) {
             }
             realMsg = settleJobs(await Promise.allSettled(jobs), names);
             solidify(tempEl, tempId, realMsg);
-            if (T.p && PRIVATE_MODE) notifyPrivateServerUpdate(SERVER_ID, { message: text, username: PUB_USER });
+            if (T.p) notifyPrivateServerUpdate(SERVER_ID, { message: text, username: PUB_USER });
         } catch (e) {
             showNotifyBanner('Send failed: ' + errorToString(e));
             if (tempEl) {
@@ -1769,7 +2183,7 @@ imageBtn.addEventListener('click', () => imageInput.click());
             if (fails.length === res.length) throw new Error(fails.join(' | '));
             if (fails.length) showNotifyBanner('Partly failed → ' + fails.join(' | '));
 
-            if (T.p && PRIVATE_MODE) notifyPrivateServerUpdate(SERVER_ID, { message: '🖼️ Image', username: PUB_USER });
+            if (T.p) notifyPrivateServerUpdate(SERVER_ID, { message: '🖼️ Image', username: PUB_USER });
             await loadMessages();
             if (!fails.length) showNotifyBanner('Image sent');
         } catch (err) {
@@ -1840,7 +2254,7 @@ async function sendGif(gifUrl, caption = '') {
         }
         realMsg = settleJobs(await Promise.allSettled(jobs), names);
         solidify(tempEl, tempId, realMsg);
-        if (T.p && PRIVATE_MODE) notifyPrivateServerUpdate(SERVER_ID, { message: gifUrl, username: PUB_USER });
+        if (T.p) notifyPrivateServerUpdate(SERVER_ID, { message: gifUrl, username: PUB_USER });
     } catch (e) {
         showNotifyBanner('GIF send failed: ' + errorToString(e));
         if (tempEl) {
@@ -1953,6 +2367,7 @@ async function sendGif(gifUrl, caption = '') {
                 updateReactionsInDom(messageId, freshMsg.reactions);
             }
         } catch (e) {
+            if (e === STALE_VIEW) return;
             msg.reactions.pop();
             const currentEl = chatDiv.querySelector(`.message[data-id="${CSS.escape(messageId)}"]`);
             if (currentEl) {
@@ -2497,6 +2912,22 @@ async function sendGif(gifUrl, caption = '') {
     const hasP = !!(pTok && pUser);
     if (!hasG && !hasP) return;
 
+    // Minimal resume indicator — keep login shell but show loading instead of form flash
+    try {
+        const pinBox = document.getElementById('pinBox');
+        if (pinBox) {
+            pinBox.innerHTML = '<div style="width:100%;min-height:220px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:28px;color:var(--text-color);">'
+                + '<div style="width:28px;height:28px;border:3px solid var(--border-color);border-top-color:var(--button-background);border-radius:50%;animation:spinResume 0.7s linear infinite;"></div>'
+                + '<div style="font-size:13px;opacity:0.7;">Resuming session…</div></div>';
+        }
+        if (!document.getElementById('spinResumeStyle')) {
+            const st = document.createElement('style');
+            st.id = 'spinResumeStyle';
+            st.textContent = '@keyframes spinResume{to{transform:rotate(360deg)}}';
+            document.head.appendChild(st);
+        }
+    } catch (e) {}
+
     SESSION_TOKEN = ''; SPACE_ID = ''; USER_EMAIL = '';
     if (hasG) {
         const savedSpaces = loadSavedSpaces();
@@ -2518,9 +2949,11 @@ async function sendGif(gifUrl, caption = '') {
     }
 
     PRIVATE_MODE = !SESSION_TOKEN && !!PUB_TOKEN;   // only Public signed in -> real Chatify Public
+    GOOGLE_ONLY = !!SESSION_TOKEN; DUAL_ID = '';
     try {
         initSb();
         await loadPublicMeta();
+        restoreView();
         const raw = await fetchMessages();
         if (!Array.isArray(raw)) return;
         pinOverlay.style.display = 'none';
@@ -3199,6 +3632,21 @@ chatDiv.addEventListener('scroll', () => {
         actions.appendChild(btn);
         actions.appendChild(resetHeaderBtn);
     }
+})();
+
+/* Dual chats: the same message can arrive from Google and from Public — notify only once */
+(function () {
+    const _origShowDesktopNotification = showDesktopNotification;
+    const recentNotified = [];
+    showDesktopNotification = function (sender, body, tag) {
+        if (DUAL_ID) {
+            const now = Date.now(), k = String(body || '').trim().toLowerCase();
+            while (recentNotified.length && now - recentNotified[0].t > 25000) recentNotified.shift();
+            if (k && recentNotified.some(r => r.k === k)) return;
+            recentNotified.push({ k, t: now });
+        }
+        return _origShowDesktopNotification.apply(this, arguments);
+    };
 })();
 </script>
 
