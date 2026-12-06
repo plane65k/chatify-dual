@@ -2996,15 +2996,33 @@ chatDiv.addEventListener('load', (e) => {
     }
 }, true);
 
-/* ---------- Notification helpers ---------- */
+/* ---------- Notification helpers (Chatify Public style) ---------- */
 let NOTIFY_PERMISSION = (typeof Notification !== 'undefined') ? Notification.permission : 'denied';
 const UNREAD_TITLE = '🔵 Chatify Dual';
 const BASE_TITLE = 'Chatify Dual';
 let hasUnread = false;
+const unreadCounts = {};
+const serverBadgeNames = {};
+
+(function ensureNotifySound() {
+    if (document.getElementById('newMessageSound')) return;
+    const a = document.createElement('audio');
+    a.id = 'newMessageSound';
+    a.preload = 'auto';
+    a.src = 'data:audio/mpeg;base64,SUQzAwAAAAAAI1RTU0UAAAAPAAAATGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAABMAABrqwABBgsQEBQXGxsfJCkpLTE1NTk+QUFFSU1QUFRXW1tfY2Zmam5xcXV5fHyAg4eHi46RlZWYm5+foqWpqauusrK1uLu7vsHExMfKzdDQ09bZ2dzf4uLl5+rq7fDy8vX4+vr9//8AAAAATGF2YzYwLjMxAAAAAAAAAAAAAAAAJANHAAAAAAAAa6uFPoryAAAAAAD/+xBkAA/wAAB/gAAAAAD/AAD/+xDEAAHwAAB/gAAAAAD/AAD/+xDkAA/wAAB/gAAAAAD/AAD/+xEEAAHwAAB/gAAAAAD/AAA=';
+    document.body.appendChild(a);
+})();
+
+function playNotificationSound() {
+    try {
+        const s = document.getElementById('newMessageSound');
+        if (s) { s.currentTime = 0; s.play().catch(() => {}); }
+    } catch (e) {}
+}
 
 function updateTitleUnread(unread) {
-    hasUnread = unread;
-    document.title = unread ? UNREAD_TITLE : BASE_TITLE;
+    hasUnread = !!unread;
+    document.title = hasUnread ? UNREAD_TITLE : BASE_TITLE;
 }
 
 function requestNotifyPermission() {
@@ -3013,21 +3031,26 @@ function requestNotifyPermission() {
     if (Notification.permission === 'denied') { NOTIFY_PERMISSION = 'denied'; return; }
     Notification.requestPermission().then(p => {
         NOTIFY_PERMISSION = p;
-        if (p === 'granted') { showNotifyBanner('Notifications enabled'); }
+        if (p === 'granted') showNotifyBanner('Notifications enabled');
     });
 }
 
 function showDesktopNotification(sender, body, tag) {
     if (document.visibilityState === 'visible') return;
+    playNotificationSound();
+    updateTitleUnread(true);
     if (typeof Notification === 'undefined') return;
-    if (NOTIFY_PERMISSION !== 'granted') return;
+    if (NOTIFY_PERMISSION !== 'granted' && Notification.permission !== 'granted') return;
+    NOTIFY_PERMISSION = Notification.permission;
     try {
-        const n = new Notification(`${sender}`, {
+        const n = new Notification(String(sender || 'Chatify'), {
             body: body || 'New message',
             tag: tag || 'chatify-msg',
             icon: 'https://res.cloudinary.com/dceqg5cky/image/upload/SDG_log-removebg-preview_bslq5d.png',
+            badge: 'https://res.cloudinary.com/dceqg5cky/image/upload/SDG_log-removebg-preview_bslq5d.png',
             silent: false,
             renotify: true,
+            requireInteraction: false
         });
         n.onclick = () => {
             window.focus();
@@ -3035,7 +3058,75 @@ function showDesktopNotification(sender, body, tag) {
             scrollToBottom();
             updateTitleUnread(false);
         };
-    } catch (e) { /* some browsers throw if not triggered from user gesture */ }
+        setTimeout(() => { try { n.close(); } catch (e) {} }, 10000);
+    } catch (e) {}
+}
+
+function currentViewKey() {
+    if (DUAL_ID) return 'dual:' + DUAL_ID;
+    if (PRIVATE_MODE) return SERVER_ID || 'public';
+    if (GOOGLE_ONLY && SPACE_ID) return SPACE_ID;
+    return SERVER_ID || 'public';
+}
+
+function updateServerBadges() {
+    const select = document.getElementById('serverSelect');
+    if (!select) return;
+    for (const option of select.options) {
+        const val = option.value;
+        if (!val || val === '__new_dual__') continue;
+        if (!serverBadgeNames[val]) {
+            serverBadgeNames[val] = option.textContent.replace(/\s*🔴\s*$/, '').trim();
+        }
+        const count = unreadCounts[val] || 0;
+        const name = serverBadgeNames[val];
+        const viewing = (val === currentViewKey());
+        option.textContent = (count > 0 && !viewing) ? (name + ' 🔴') : name;
+    }
+    updateBellIcon();
+}
+
+function updateBellIcon() {
+    const select = document.getElementById('serverSelect');
+    if (!select || !select.parentNode) return;
+    const existing = document.getElementById('unreadBell');
+    if (existing) existing.remove();
+    const viewing = currentViewKey();
+    const has = Object.keys(unreadCounts).some(sid => sid !== viewing && unreadCounts[sid] > 0);
+    if (!has) return;
+    const bell = document.createElement('span');
+    bell.id = 'unreadBell';
+    bell.textContent = '🔔';
+    bell.title = 'Unread messages in other chats';
+    bell.style.cssText = 'display:inline-block;font-size:18px;margin-left:4px;vertical-align:middle;color:#ff4444;cursor:default;';
+    select.parentNode.insertBefore(bell, select.nextSibling);
+}
+
+function incrementUnread(serverId) {
+    if (!serverId) return;
+    if (serverId === currentViewKey()) return;
+    unreadCounts[serverId] = (unreadCounts[serverId] || 0) + 1;
+    updateServerBadges();
+    updateTitleUnread(true);
+}
+
+function clearUnread(serverId) {
+    if (!serverId) return;
+    if (unreadCounts[serverId]) {
+        delete unreadCounts[serverId];
+        updateServerBadges();
+    }
+    const any = Object.keys(unreadCounts).some(k => unreadCounts[k] > 0);
+    if (!any && document.visibilityState === 'visible') updateTitleUnread(false);
+}
+
+function notifyPublicStyle(serverId, username, message, tag) {
+    if (username && PUB_USER && String(username).toLowerCase() === String(PUB_USER).toLowerCase()) return;
+    const label = (serverId === 'public') ? 'Public Chat'
+        : (pubServers[serverId] ? pubServers[serverId].name : (serverId || 'Chat'));
+    const preview = String(message || '').slice(0, 120);
+    if (serverId && serverId !== currentViewKey()) incrementUnread(serverId);
+    showDesktopNotification((username || 'Someone') + ' · ' + label, preview || 'New message', tag || ('pub-' + (serverId || 'x')));
 }
 
 /* ---------- "New message below" pill ---------- */
@@ -3647,6 +3738,132 @@ chatDiv.addEventListener('scroll', () => {
         }
         return _origShowDesktopNotification.apply(this, arguments);
     };
+})();
+
+/* Chatify Public style: realtime public + private-server badge/notifications */
+(function initPublicNotifySystem() {
+    'use strict';
+    const badgeChannels = new Map();
+    let publicChannel = null;
+    let started = false;
+
+    function isPubMember(serverId) {
+        if (!serverId || serverId === 'public') return true;
+        try { return !!(pubServers && pubServers[serverId]); } catch (e) { return false; }
+    }
+
+    function attachPublicRealtime() {
+        if (!sbClient || !PUB_TOKEN || !PUB_USER) return;
+        try {
+            if (publicChannel) { try { sbClient.removeChannel(publicChannel); } catch (e) {} publicChannel = null; }
+            publicChannel = sbClient.channel('cd-public-notif-' + Date.now())
+                .on('postgres_changes', {
+                    event: 'INSERT', schema: 'public', table: 'messages',
+                    filter: 'server_id=eq.public'
+                }, (payload) => {
+                    const m = payload && payload.new;
+                    if (!m) return;
+                    if (m.username && PUB_USER && String(m.username).toLowerCase() === String(PUB_USER).toLowerCase()) return;
+                    // Always badge if not currently viewing pure Public
+                    const viewingPublic = (PRIVATE_MODE && SERVER_ID === 'public' && !DUAL_ID);
+                    if (!viewingPublic) incrementUnread('public');
+                    // Browser / tab notify only when tab is away
+                    if (document.visibilityState !== 'visible') {
+                        notifyPublicStyle('public', m.username, m.content || m.message || m.text || '', 'public-' + (m.id || Date.now()));
+                    }
+                })
+                .subscribe();
+        } catch (e) { console.warn('public notify channel failed', e); }
+    }
+
+    function attachPrivateBadge(serverId) {
+        if (!sbClient || !serverId || serverId === 'public') return;
+        if (badgeChannels.has(serverId)) return;
+        try {
+            const ch = sbClient.channel('private-server-' + serverId)
+                .on('broadcast', { event: 'server_update' }, (payload) => {
+                    const d = (payload && payload.payload) || {};
+                    const sid = d.serverId || serverId;
+                    if (!isPubMember(sid)) return;
+                    const uname = d.username || 'Someone';
+                    const text = d.message || '';
+                    if (uname && PUB_USER && String(uname).toLowerCase() === String(PUB_USER).toLowerCase()) return;
+                    if (sid !== currentViewKey()) incrementUnread(sid);
+                    if (document.visibilityState !== 'visible') {
+                        notifyPublicStyle(sid, uname, text, 'priv-' + sid + '-' + Date.now());
+                    } else if (sid !== currentViewKey()) {
+                        // tab focused but different server → still title + red dot (already incremented)
+                        updateTitleUnread(true);
+                    }
+                })
+                .subscribe();
+            badgeChannels.set(serverId, ch);
+        } catch (e) { console.warn('badge channel failed', serverId, e); }
+    }
+
+    function refreshAllBadgeChannels() {
+        if (!sbClient || !PUB_TOKEN) return;
+        attachPublicRealtime();
+        const ids = Object.keys(pubServers || {});
+        ids.forEach(attachPrivateBadge);
+        // drop channels for servers we left
+        for (const [sid, ch] of [...badgeChannels]) {
+            if (sid !== 'public' && !pubServers[sid]) {
+                try { sbClient.removeChannel(ch); } catch (e) {}
+                badgeChannels.delete(sid);
+            }
+        }
+        updateServerBadges();
+    }
+
+    function start() {
+        if (started) { refreshAllBadgeChannels(); return; }
+        if (!PUB_TOKEN || !sbClient) return;
+        started = true;
+        refreshAllBadgeChannels();
+    }
+
+    // Clear red dot when switching chats
+    const sel = document.getElementById('serverSelect');
+    if (sel) {
+        sel.addEventListener('change', () => {
+            setTimeout(() => {
+                clearUnread(currentViewKey());
+                updateServerBadges();
+            }, 50);
+        });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            clearUnread(currentViewKey());
+            if (isNearBottom && isNearBottom()) updateTitleUnread(false);
+        }
+    });
+
+    // Start after Public meta / login is ready; retry a few times
+    let tries = 0;
+    const iv = setInterval(() => {
+        tries++;
+        if (PUB_TOKEN && sbClient) {
+            start();
+            if (tries > 3) clearInterval(iv);
+        }
+        if (tries > 40) clearInterval(iv);
+    }, 800);
+
+    // Re-bind after loadPublicMeta fills pubServers
+    const _origLoadPublicMeta = typeof loadPublicMeta === 'function' ? loadPublicMeta : null;
+    if (_origLoadPublicMeta) {
+        loadPublicMeta = async function () {
+            const r = await _origLoadPublicMeta.apply(this, arguments);
+            try { refreshAllBadgeChannels(); } catch (e) {}
+            return r;
+        };
+    }
+
+    window.__refreshPublicNotify = refreshAllBadgeChannels;
+    console.log('🔔 Chatify Public notification system (Dual) ready');
 })();
 </script>
 
